@@ -438,3 +438,15 @@ Gli sconosciuti restano identificati separatamente. Il valore 3 m assegnato dall
 **Prossimo shadow proposto.** Usare il pavimento RViz come profilo principale, appaiato alla baseline. Il combinato resta un confronto diagnostico per il bersaglio sovrapposto. Su nuove acquisizioni, verificare i ritorni posteriori, la persistenza dopo rimozione e la risposta PPO con bersagli misurati e calibrazione separata.
 
 Tabelle per fase e settore, grafici e osservazioni appaiate sono nell’archivio locale `results/lidar_filtri_20261126/`. I conteggi derivano da `analisi_02/riepilogo.csv`. Il checksum del checkpoint coincide prima e dopo il replay ed è passato `test_shadow_math.py`.
+
+## 12. Preparazione dello shadow con pannello progressivo
+
+**Procedura pronta, acquisizione fisica prevista.** Il bridge di visualizzazione conserva nuvole e pose per sei finestre nella stessa sessione. Si registrano calibrazione, fondo indipendente, pannello a 1,00 m, 0,60 m e 0,40 m, infine fondo dopo rimozione. L’operatore misura distanza alla faccia, scarto del riferimento fisico rispetto a `base_link`, larghezza e altezza del pannello. La lettura del metro e le distanze ricavate dai voxel sono registrate separatamente.
+
+Il replay `confronta_shadow.py` usa il checkpoint originale e lo stesso goal a 2 m per confrontare sullo stesso frame PPO attuale, pavimento RViz +10 cm e pavimento con sottrazione del fondo XYZ. Usa 42 frame riservati alla calibrazione. Esporta 64 settori con minimi e sconosciuti, distanza frontale, posteriore e nei settori del bersaglio, velocità e rotazione previste, differenze appaiate e persistenza dopo la rimozione. Gli sconosciuti rimangono espliciti. La codifica a 3 m entra solo nelle predizioni diagnostiche. Il report evidenzia inferenze sotto soglia e segnala il combinato fuori validità oltre 2 cm o 2° dalla posa di calibrazione.
+
+**Verificato offline il 26 novembre 2026.** La fixture sintetica ha prodotto 60 frame appaiati e ha verificato l’individuazione di un residuo noto, il caso di piano indisponibile, la deriva, le maschere e i grafici. Il replay dell’archivio del 19 novembre ha prodotto 419 frame appaiati in cinque fasi, con distanze e azioni PPO corrispondenti al report originale. RViz raggiunge 52 settori in 419/419 frame, contro 0/419 del PPO. Il profilo combinato esce dalla tolleranza della posa nei 369 frame successivi al fondo. L’archivio usa distanze nominali e serve al collaudo della procedura. Passato `test_shadow_math.py`. Il checkpoint ha lo stesso SHA-256 prima e dopo l’inferenza.
+
+**Ipotesi da verificare.** Usare RViz come candidato principale e XYZ come confronto per i minimi dominati dal fondo. Le nuove misure determineranno se il pannello domina effettivamente i settori attesi, come cambiano velocità e rotazione e quali ritorni persistono dopo la rimozione. Il runner reale e il controllo del Go2 restano fuori dall’esperimento.
+
+Procedura, script e collaudi sono nell’archivio locale `results/shadow_progressivo_20261126/`. `PROCEDURA.md` contiene la sequenza dei comandi per il laboratorio.
