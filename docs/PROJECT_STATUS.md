@@ -399,3 +399,20 @@ La regola in `AGENTS.md` richiede di aggiornare questo documento durante ogni mo
 **Risultati offline su 692 frame.** Il filtro sottrae il fondo XYZ calibrato su 42 frame per scena nel volume di prova. Sul bersaglio sovrapposto i mancati riscontri scendono da 65/85 a 0/85. La memoria in `odom` (3 su 5, scadenza 0,5 s) non recupera altri bersagli. Nelle 326 frame senza bersaglio i minimi frontali nel volume sono 326, 95 e 114. Checkpoint ed encoder PPO originali. Baseline verificata su 291 frame e memoria su traslazione sintetica. Metriche (`results/lidar_riduzione_64_20261126_fR6xPP/summary.json`)
 
 **Previsto.** Misurare posa e bersaglio in modo indipendente e verificare la riproiezione su acquisizioni con cambio di posa; le prove archiviate erano a robot fermo.
+
+## 10. Copertura LiDAR sui 64 settori, 26 novembre 2026
+
+**Verificato offline su 1.285 frame reali** da quattro acquisizioni. Ogni variante usa la stessa nuvola e la stessa posa per frame. Le prime 42 nuvole di ciascuna serie calibrano il fondo XYZ e sono escluse dal confronto.
+
+| Variante | Copertura geometrica media | Mediana dei settori noti (su 64) | Frame con almeno 52 settori noti | Frame con un minimo attribuibile al bersaglio |
+| --- | ---: | ---: | ---: | ---: |
+| Mappa voxel completa entro 3 m | 100,00% | 64 | 1.285 | 0/457 |
+| Filtro verticale PPO | 75,38% | 48 | 5 | 392/457 |
+| Filtro del pavimento RViz | 91,35% | 58 | 1.285 | 392/457 |
+| Filtro PPO e sottrazione del fondo XYZ | 74,86% | 48 | 5 | 457/457 |
+
+Nella mappa completa 39.081 minimi su 82.240 (47,5%) sono a non più di 4 cm sopra il piano stimato. Tutti i settori ricevono ritorni, ma nei 457 frame con riferimenti attribuibili nessun minimo coincide con un voxel del bersaglio. La sottrazione XYZ migliora la rappresentazione del bersaglio sovrapposto all’arco da 20/85 a 85/85 frame e produce 428 coppie frame–settore sconosciute in più rispetto al filtro PPO. Nei 197 frame con la superficie dietro a destra, i candidati ricompaiono dopo la rimozione. Questi frame restano nel conteggio di copertura geometrica.
+
+La banda PPO conserva il limite radiale di 0,15–3 m e le quote da −0,25 a +0,35 m nel corpo. La variante pavimento usa i ritorni almeno 10 cm sopra il piano stimato. La sottrazione XYZ ripete il riduttore geometrico sperimentale, senza memoria temporale. I profili PPO e PPO + XYZ riproducono i 692 frame comuni con il replay precedente. Sono stati verificati 280.926 record dei punti di minimo e il test geometrico offline è passato.
+
+La heatmap, i conteggi per settore, le coordinate dei minimi e il metodo sono nell’archivio locale `results/copertura64_20261126/`. Le metriche della tabella derivano da `analisi_02/riepilogo.csv`.
