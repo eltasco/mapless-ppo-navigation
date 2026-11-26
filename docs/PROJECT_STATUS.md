@@ -450,3 +450,15 @@ Il replay `confronta_shadow.py` usa il checkpoint originale e lo stesso goal a 2
 **Ipotesi da verificare.** Usare RViz come candidato principale e XYZ come confronto per i minimi dominati dal fondo. Le nuove misure determineranno se il pannello domina effettivamente i settori attesi, come cambiano velocità e rotazione e quali ritorni persistono dopo la rimozione. Il runner reale e il controllo del Go2 restano fuori dall’esperimento.
 
 Procedura, script e collaudi sono nell’archivio locale `results/shadow_progressivo_20261126/`. `PROCEDURA.md` contiene la sequenza dei comandi per il laboratorio.
+
+## 13. Prova sul Go2 con pannello progressivo, 26 novembre 2026
+
+**Riferito dall’operatore.** Pannello verticale, centrato, largo 15 cm e alto 30 cm. Sono state confermate tre posizioni a 68, 28 e 8 cm dal muso. Lo scarto tra il centro del corpo e il muso è stimato in circa 32 cm. Le corrispondenti distanze di circa 1,00, 0,60 e 0,40 m sono riferimenti fisici approssimati, distinti dai minimi voxel. Una prima raccolta è stata esclusa dopo la segnalazione di persone davanti.
+
+**Verificato sul Go2 e in replay.** Sei finestre complete nella stessa sessione. Delle 92 nuvole di calibrazione, 42 fissano il fondo XYZ. Le cinque fasi di valutazione contengono 461 frame appaiati. PPO ha 38 settori noti mediani, RViz e RViz + XYZ ne hanno 42. Tutti i profili restano sotto soglia in 461/461 frame e gli 11 settori del gruppo posteriore sono sempre sconosciuti. Minimi attribuibili al pannello a 0,60 m in 93/93 frame e a 0,40 m in 92/92 per tutti i profili. A circa 1,00 m, il solo combinato seleziona un minimo attribuibile in 1/92 frame. A 0,40 m il minimo frontale mediano è 0,412 m e quello del settore centrale è 0,509 m.
+
+**Verificato per le azioni diagnostiche.** Baseline e RViz predicono velocità lineare nulla in tutti i frame. Il combinato passa da 0,365 a 0,076 e 0 m/s di mediana nelle tre fasi di avvicinamento. La rotazione mediana in quelle fasi è −1,50 rad/s per tutti i profili. Si tratta di replay sotto soglia con il checkpoint e l’encoder originali. Dopo rimozione, i 92 frame del combinato sono fuori tolleranza della posa per rotazione stimata. Nessuna delle 2, 29 e 8 celle nuove e stabili nelle tre regioni della faccia è ricomparsa nel fondo finale grezzo. I minimi di fondo nel volume frontale restano presenti.
+
+**Interpretazione e prossimo passo.** RViz conserva i minimi alle due distanze vicine e migliora la copertura geometrica, quindi resta il candidato principale per lo shadow. Il combinato resta diagnostico per l’effetto sulla predizione dell’avanzamento. Una nuova acquisizione con riferimento fisico più preciso e controllo della deriva dovrà verificare la risposta a circa 1,00 m e le direzioni posteriori.
+
+Rapporto, grafici e fonti numeriche sono nell’archivio locale `results/lidar_shadow_progressivo_20261126_135307/`. Le tabelle principali sono `confronto_shadow_01/stages.csv`, `sectors.csv`, `pairs.csv` e `persistenza_grezza_dettaglio.csv`.
