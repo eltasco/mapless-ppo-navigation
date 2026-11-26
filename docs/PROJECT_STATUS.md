@@ -416,3 +416,25 @@ Nella mappa completa 39.081 minimi su 82.240 (47,5%) sono a non più di 4 cm sop
 La banda PPO conserva il limite radiale di 0,15–3 m e le quote da −0,25 a +0,35 m nel corpo. La variante pavimento usa i ritorni almeno 10 cm sopra il piano stimato. La sottrazione XYZ ripete il riduttore geometrico sperimentale, senza memoria temporale. I profili PPO e PPO + XYZ riproducono i 692 frame comuni con il replay precedente. Sono stati verificati 280.926 record dei punti di minimo e il test geometrico offline è passato.
 
 La heatmap, i conteggi per settore, le coordinate dei minimi e il metodo sono nell’archivio locale `results/copertura64_20261126/`. Le metriche della tabella derivano da `analisi_02/riepilogo.csv`.
+
+## 11. Filtro del pavimento, fondo XYZ e azioni PPO
+
+**Verificato offline.** Le tre varianti usano le stesse 1.285 nuvole e pose della sezione 10. Le 42 nuvole iniziali per acquisizione sono riservate alla calibrazione XYZ. Il profilo combinato applica la soglia RViz di +10 cm e sottrae il fondo XYZ nel volume frontale già sperimentato.
+
+| Variante | Copertura geometrica media | Mediana su 64 | Frame con almeno 52 settori | Frame con minimo del bersaglio |
+| --- | ---: | ---: | ---: | ---: |
+| PPO attuale | 75,38% | 48 | 5/1.285 (0,39%) | 392/457 |
+| Pavimento RViz | 91,35% | 58 | 1.285/1.285 (100%) | 392/457 |
+| Pavimento + XYZ | 89,44% | 58 | 1.245/1.285 (96,89%) | 457/457 |
+
+Con il combinato il bersaglio sovrapposto all’arco determina un minimo in 85/85 frame, contro 20/85 negli altri due profili. Nelle fasi dichiarate senza bersaglio, il minimo del settore 0 cade nel volume di prova in 86/631 frame, contro 624/631. Alla rimozione, 294/376 frame del combinato hanno ancora minimi nel volume. In 97/98 frame della prova a due altezze tutte e tre le varianti continuano a selezionare celle di riferimento dell’overlay precedente. I 197 frame con superficie dietro a destra restano privi di minimi attribuibili al bersaglio.
+
+Il minimo mediano nel gruppo posteriore passa da 2,782 m a 0,276 m con entrambi i profili a pavimento. Nel gruppo frontale le mediane sono 0,657, 0,657 e 0,676 m. Le distanze sono calcolate sui settori noti. I minimi posteriori vicini restano di origine indeterminata.
+
+Con goal fisso per acquisizione, checkpoint, encoder e conversione originali, sono state eseguite 3.855 inferenze CPU. Le due componenti del goal coincidono tra varianti. Il MAE sulle 66 componenti rispetto al PPO è 0,121 per RViz e 0,173 per il combinato. Cambia l’azione rispettivamente in 431 e 1.276 frame. Il combinato predice 0,50 m/s in 170/457 frame con minimo attribuibile al bersaglio. Soltanto cinque frame superano la soglia di copertura per tutti i profili, quindi il replay include inferenze diagnostiche sotto soglia.
+
+Gli sconosciuti restano identificati separatamente. Il valore 3 m assegnato dall’encoder diagnostico può indicare una misura mancante, mentre in simulazione deriva da un raggio senza intersezioni entro il limite. La sottrazione del fondo può inoltre rimuovere superfici statiche presenti nella scena calibrata e cambia quindi la semantica rispetto alla simulazione.
+
+**Prossimo shadow proposto.** Usare il pavimento RViz come profilo principale, appaiato alla baseline. Il combinato resta un confronto diagnostico per il bersaglio sovrapposto. Su nuove acquisizioni, verificare i ritorni posteriori, la persistenza dopo rimozione e la risposta PPO con bersagli misurati e calibrazione separata.
+
+Tabelle per fase e settore, grafici e osservazioni appaiate sono nell’archivio locale `results/lidar_filtri_20261126/`. I conteggi derivano da `analisi_02/riepilogo.csv`. Il checksum del checkpoint coincide prima e dopo il replay ed è passato `test_shadow_math.py`.
