@@ -1,6 +1,6 @@
 # Stato della tesi sul Unitree Go2
 
-Aggiornato il 26 novembre 2026.
+Aggiornato il 30 novembre 2026.
 
 I percorsi in codice identificano file del progetto Go2 o fonti conservate nell’archivio locale. Negli esempi impostare `GO2_IP` con l’indirizzo del proprio robot.
 
@@ -379,6 +379,8 @@ Il timestamp LiDAR sorgente è costante e nessuno dei due topic DDS ha consegnat
 **Verificato sui dati e sulla configurazione.** L'archivio è stato confrontato con checksum e metadati prima e dopo il montaggio sul percorso del progetto. La copia verificata conserva le acquisizioni originali. `sfdisk --verify` ha confermato la tabella GPT e `findmnt --verify` ha riportato zero errori, con un avviso sulla voce dello swap. L'unità systemd di `results/` è attiva e dipende dal volume dati. Una scrittura con l'utente del progetto su `results/` è risultata leggibile sul volume dati. Dopo il trasferimento, `statvfs` ha rilevato 194,03 GiB disponibili in `results/` e 1,86 GiB in `/`.
 
 **Previsto.** Al prossimo avvio di Windows è pianificato il controllo NTFS richiesto da `ntfsresize`. L'avvio di Windows e il rimontaggio dopo un riavvio di Linux restano da verificare.
+
+**Verificato il 30 novembre.** Per liberare spazio sulla root sono stati trasferiti sul volume dati tre pack temporanei segnalati da `git count-objects -v` e un installer CUDA, per 41,20 GiB complessivi. Le copie sono state confrontate byte per byte prima di rimuovere gli originali. `df -B1` ha misurato il passaggio da 0,61 a 41,41 GiB disponibili su `/` e da 49,43 a 8,23 GiB sul volume dati. Il bind mount di `results/` è risultato attivo dopo il trasferimento. I quattro file e il manifesto con i percorsi originali sono conservati nell’archivio locale.
 
 ## 8. Prossimi passi
 
