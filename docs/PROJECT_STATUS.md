@@ -476,3 +476,38 @@ Le finestre sono separate da 315,20 s senza campioni e riportano lo stesso times
 **Proposta di simulazione.** Su 1.746 frame della baseline le mediane dei settori noti vanno da 38 a 51, il maggiore blocco sconosciuto mediano da 12 a 26 settori e le maschere si ripetono nell’87,3–99,6% delle coppie adiacenti entro fase. Propongo lacune direzionali e correlate nel tempo, jitter di range separato, archi solidali al corpo e celle storiche fisse in `odom`. Confrontare prima il checkpoint originale a 66 componenti con maschera separata, usando gli stessi seed di scena per riferimento, corruzioni singole, combinate e fuori distribuzione. Misurare successo, collisioni sulla geometria vera, margine minimo, falsi arresti e sensibilità delle azioni. Un encoder con 64 bit di validità aggiunti è riservato a una futura policy distinta. Nessun addestramento avviato e SHA-256 del checkpoint originale verificato.
 
 Fonti e comandi sono nell’archivio locale `results/diagnosi_arco_20261126/`, in particolare `PROCEDURA_MOVIMENTO.md`, `DOMAIN_RANDOMIZATION.md`, `storico_02/summary.json` e `profilo_01/profilo_osservazioni.json`.
+
+## Filtro LiDAR ibrido per PPO66, 30 novembre 2026
+
+**Implementato per shadow offline.** Il filtro usa la sottrazione XYZ del foreground, la persistenza 3/5 e le componenti di almeno cinque voxel. Valuta tutti i punti nella fascia storica dell’arco, inclusi quelli che non determinano un minimo (raggio 0,60–0,95 m, angolo ±30°, altezza 0,09–0,24 m dal piano). Fuori dalla fascia conserva la nuvola originale. Confronta il supporto stabile nel corpo e in odom tramite la posa completa. Le due finestre a fronte libero del 19 novembre forniscono 29 e 51 punti di supporto al modello nel corpo, con 67,70 cm di traslazione 3D e 4,55° di rotazione stimati. I nuovi ritorni in prossimità di un candidato lo proteggono anche prima della persistenza. In assenza di evidenza indipendente di spazio libero nella posizione della cella, conserva l’occupazione ambigua. Nel replay l’opzione esplicita `--use-reported-clearance` applica questa condizione alle sole fasi indicate a fronte libero dall’operatore.
+
+**Verificato offline su 1.229 frame reali appaiati.** Nelle 460 nuvole di scena riferita libera, il filtro ha rimosso 18.608/36.465 occorrenze di punti nella fascia (51,0%). I frame con minimo del settore 0 nella fascia scendono da 460 a 315. Le azioni PPO predette cambiano in 330/460 frame. Nei 42 frame del fondo iniziale della prova di sovrapposizione, il minimo mediano del settore 0 passa da 0,666 a 1,595 m. Nel fondo finale del progressivo, 92/92 frame conservano il minimo frontale nella fascia.
+
+| Fase | Frame con un minimo attribuibile al bersaglio, originale → ibrido | Occorrenze dei voxel di riferimento conservate |
+| --- | ---: | ---: |
+| Pannello a circa 0,40 m | 92/92 → 92/92 | 727/727 |
+| Pannello a circa 0,60 m | 93/93 → 93/93 | 2.679/2.679 |
+| Bersaglio sovrapposto, posizione fisica non misurata | 20/85 → 20/85 | 1.017/1.017 |
+| Pannello storico a 0,40 m nominali dopo lo spostamento | 0/92 → 0/92 | 305/305 |
+
+Nella prova sovrapposta 14/85 frame hanno un minimo attribuibile al bersaglio fra 0,40 e 0,70 m. Il minimo mediano fra i 20 rilevamenti è 0,658 m e 83/85 frame presentano almeno un voxel di riferimento nel foreground persistente. I 305 ritorni del pannello storico sono già fuori dalla banda di quota PPO. Nelle tre finestre A–B–C, con pannello riferito fisso e una rotazione odometrica di circa 46° tra B e C, sono state conservate tutte le 3.548 occorrenze della regione di controllo. La ROI è un riferimento approssimato e i suoi voxel non determinano minimi PPO in queste finestre.
+
+**Limiti.** Nelle fasi col pannello manca clearance indipendente a livello di cella. Originale e ibrido hanno quindi gli stessi input e le stesse azioni in quelle fasi. La simultanea soppressione dell’arco e identificazione del pannello quando condividono esattamente una cella resta da verificare con osservazioni indipendenti. Nelle due fasi progressive vicine, 0/185 frame raggiungono la soglia shadow dell’80%. I settori sconosciuti restano espliciti. L’imputazione a 3 m vale per la sola inferenza diagnostica PPO66. L’hash SHA-256 del checkpoint è identico prima e dopo il replay (`eb93240ad94bc8fd312ea4e05cb3fad1192ea9f54f98bf8f1b62957155f028be`). Il confronto è interamente offline.
+
+**Test.** Passano 33/36 test unitari, incluse cinque nuove regressioni su geometria, sovrapposizione, nuova posa e settori sconosciuti. Passa anche `test_shadow_math.py`. I tre fallimenti preesistenti riguardano il tracker spaziale e la classificazione con le soglie di separazione delle pose. Il filtro ibrido usa la trasformazione `Pose` e un proprio confronto geometrico delle finestre di fondo.
+
+Le fonti originali sono nelle directory indicate nel campo `sources` del riepilogo. I risultati sono in `results/lidar_ibrido_20261130/replay_03/summary.json` e `frames.jsonl.gz`.
+
+Comando eseguito con Python dell’ambiente `go2ppo` e ROS Humble per la lettura del bag.
+
+```bash
+source /opt/ros/humble/setup.bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -uB -m spatial_lidar.hybrid_replay \
+  --clear-before results/fronte_libero_2026-11-19.yEiVfF \
+  --clear-after results/fronte_libero_spostato_2026-11-19.aJv6xK \
+  --overlap results/lidar_sovrapposizione_20261125_162256_207383 \
+  --progressive results/lidar_shadow_progressivo_20261126_135307 \
+  --historical-panel results/pannello_40_spostato_2026-11-19.a6bZi7 \
+  --motion-abc results/diagnosi_arco_movimento_PLe0Ll \
+  --use-reported-clearance --out results/lidar_ibrido_20261130/replay_03
+```
