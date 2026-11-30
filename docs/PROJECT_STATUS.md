@@ -523,3 +523,9 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -uB -m spatial_lidar.hybrid_repl
 I file originali, `replay_nominale.py`, `replay_01/summary.json` e `replay_01/frames.jsonl.gz` sono conservati in `results/lidar_ibrido_reale_20261130_fasi_01/`. La ripresa separata è in `results/lidar_ibrido_reale_20261130_162225_anteprima/`. Le verifiche per frame confermano 64 settori, 66 input, maschera degli sconosciuti e conservazione di tutti i voxel di riferimento. Per il replay si esegue lo script da radice del progetto con `PYTHONPATH=.`, Python dell’ambiente `go2ppo` e una directory temporanea scrivibile.
 
 **Spazio disco verificato durante il replay.** La root è tornata a zero spazio disponibile dopo la comparsa di un nuovo pack Git temporaneo di 41,5 GiB. Un residuo Git precedente di circa 412 MiB è stato spostato sul volume dati con verifica byte per byte. Da `df -h` risultavano poi 412 MiB liberi in root e 7,7 GiB sul volume dati. Il replay ha usato lo spazio temporaneo sul volume dati.
+
+### Recupero di oltre 100 GiB sulla root, 30 novembre 2026
+
+**Verificato.** Due file temporanei che Git segnala come residui, per 104,75 GiB, sono stati trasferiti in un archivio sulla partizione NTFS Windows, sullo stesso disco fisico. I file sono stati confrontati byte per byte e sincronizzati sul volume di destinazione prima della rimozione dalla root. Sono stati verificati i due file nel manifesto, l’assenza di copie parziali e 105,16 GiB disponibili su `/`, a partire da circa 0,40 GiB.
+
+**Verificato.** L’intestazione di uno dei residui dichiara un blob con la stessa dimensione del bag ROS originale della prova A–B–C. I primi 256 KiB decompressi coincidono con il bag sul volume dati. I bag `.db3` sotto i risultati Go2 sono ora esclusi dalle normali aggiunte nel repository Git padre tramite `.git/info/exclude`. `git check-ignore -v` ha confermato la regola sul bag sorgente, che resta presente sul volume dati.
