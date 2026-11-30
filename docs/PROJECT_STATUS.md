@@ -511,3 +511,15 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -uB -m spatial_lidar.hybrid_repl
   --motion-abc results/diagnosi_arco_movimento_PLe0Ll \
   --use-reported-clearance --out results/lidar_ibrido_20261130/replay_03
 ```
+
+### Prova a robot fermo con il pannello, 30 novembre 2026
+
+**Riferito dall’operatore.** Il Go2 è rimasto fermo. Il pannello è lo stesso da 15 × 30 cm delle prove precedenti. Per la sequenza appaiata è stata richiesta una posizione a 50–60 cm dal centro del corpo. Il riferimento di 0,55 m è nominale e la distanza fisica resta senza misura. La distanza della ripresa preliminare era inizialmente stimata intorno a 0,50 m e riferita in seguito come probabilmente maggiore.
+
+**Verificato sul Go2.** Un’unica connessione WebRTC ha acquisito 92 nuvole di calibrazione, poi 93 a fronte libero, 92 col pannello e 93 dopo la rimozione, tutte con posa utilizzabile. I tre intervalli valutati durano da 11,82 a 11,96 s. La ripresa preliminare separata conserva 100 frame utilizzabili. Il bridge si è chiuso regolarmente. L’esperimento ha usato la ricezione LiDAR e odometria e il confronto offline.
+
+**Verificato offline.** Il replay ha usato i primi 42 frame di calibrazione, lo stesso modello dell’arco e il checkpoint PPO66 originale. Le celle di riferimento sono voxel stabili nella regione nominale, assenti nelle fasi vuote. L’originale e l’ibrido attribuiscono almeno un minimo a quei voxel in 92/92 frame con pannello. Il settore 0 registra una mediana di 0,525 m e il filtro conserva 2.197/2.197 occorrenze dei voxel di riferimento, di cui 123 nella fascia dell’arco. Il foreground persistente intercetta almeno un voxel di riferimento in 83/92 frame. Il settore 0 è sconosciuto in tutti i 186 frame delle due finestre vuote. La fascia contiene nove occorrenze a fronte libero e zero dopo rimozione. L’ibrido ha lasciato tutte le predizioni invariate, con zero esclusioni. L’acquisizione verifica la conservazione del pannello e non riproduce un arco stabile a fronte libero. Nessuno dei 278 frame valutati raggiunge la soglia dell’80%. Le mediane dei settori misurati sono 27, 31 e 28 su 64 nelle tre fasi.
+
+I file originali, `replay_nominale.py`, `replay_01/summary.json` e `replay_01/frames.jsonl.gz` sono conservati in `results/lidar_ibrido_reale_20261130_fasi_01/`. La ripresa separata è in `results/lidar_ibrido_reale_20261130_162225_anteprima/`. Le verifiche per frame confermano 64 settori, 66 input, maschera degli sconosciuti e conservazione di tutti i voxel di riferimento. Per il replay si esegue lo script da radice del progetto con `PYTHONPATH=.`, Python dell’ambiente `go2ppo` e una directory temporanea scrivibile.
+
+**Spazio disco verificato durante il replay.** La root è tornata a zero spazio disponibile dopo la comparsa di un nuovo pack Git temporaneo di 41,5 GiB. Un residuo Git precedente di circa 412 MiB è stato spostato sul volume dati con verifica byte per byte. Da `df -h` risultavano poi 412 MiB liberi in root e 7,7 GiB sul volume dati. Il replay ha usato lo spazio temporaneo sul volume dati.
