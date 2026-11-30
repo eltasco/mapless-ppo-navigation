@@ -529,3 +529,13 @@ I file originali, `replay_nominale.py`, `replay_01/summary.json` e `replay_01/fr
 **Verificato.** Due file temporanei che Git segnala come residui, per 104,75 GiB, sono stati trasferiti in un archivio sulla partizione NTFS Windows, sullo stesso disco fisico. I file sono stati confrontati byte per byte e sincronizzati sul volume di destinazione prima della rimozione dalla root. Sono stati verificati i due file nel manifesto, l’assenza di copie parziali e 105,16 GiB disponibili su `/`, a partire da circa 0,40 GiB.
 
 **Verificato.** L’intestazione di uno dei residui dichiara un blob con la stessa dimensione del bag ROS originale della prova A–B–C. I primi 256 KiB decompressi coincidono con il bag sul volume dati. I bag `.db3` sotto i risultati Go2 sono ora esclusi dalle normali aggiunte nel repository Git padre tramite `.git/info/exclude`. `git check-ignore -v` ha confermato la regola sul bag sorgente, che resta presente sul volume dati.
+
+### Ripresa dell’overlay Nuovi ritorni 3D al rientro in posa, 30 novembre 2026
+
+**Verificato sul flusso ROS del Go2.** Un sottoscrittore passivo ha ricevuto 78 nuvole e 187 pose in 10 s, con un publisher per ciascuno dei topic LiDAR, odometria e foreground. L’overlay ha ricevuto zero messaggi. Nella finestra osservata la posa si è discostata dalla prima di un massimo di 16,4 cm e 10,8°, oltre il limite del foreground statico di 2 cm o 2°. In origine bastava superare una volta quel limite per bloccare l’overlay fino al riavvio della diagnostica.
+
+**Implementato.** Il foreground di RViz mantiene la calibrazione già completata, sospende e svuota la visualizzazione fuori dalla posa valida e, al rientro, ricostruisce la conferma 3/5 dai nuovi frame. Se il robot cambia posa durante l’apprendimento, l’operatore deve ripartire a fronte libero. Per osservare da una nuova posizione, si calibra il fondo in quella posizione. Storia, soglie e riduzione PPO66 restano quelle esistenti.
+
+**Verificato offline.** Sui dati del 30 novembre l’overlay originale evidenzia almeno un voxel del riferimento pannello in 78/92 frame e quello con ripresa in 79/92. I frame entro tolleranza passano da 80 a 84. I primi due frame del pannello restano in attesa della conferma. Nel fondo indipendente entrambi i profili evidenziano zero frame su 93. I 93 frame dopo la rimozione cadono fuori tolleranza. Dieci test mirati e i controlli matematici dei settori passano. Il test ROS sintetico con traslazione di 16 cm e yaw di 11° ha osservato lo svuotamento e la ripresa al terzo campione utile dopo il rientro. La diagnostica già avviata va riavviata per caricare la modifica.
+
+Fonti in `results/diagnosi_foreground_20261130/`, nelle directory `ros_01`, `replay_01` e `ros_sintetico_01`.
