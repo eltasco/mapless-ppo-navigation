@@ -539,3 +539,15 @@ I file originali, `replay_nominale.py`, `replay_01/summary.json` e `replay_01/fr
 **Verificato offline.** Sui dati del 30 novembre l’overlay originale evidenzia almeno un voxel del riferimento pannello in 78/92 frame e quello con ripresa in 79/92. I frame entro tolleranza passano da 80 a 84. I primi due frame del pannello restano in attesa della conferma. Nel fondo indipendente entrambi i profili evidenziano zero frame su 93. I 93 frame dopo la rimozione cadono fuori tolleranza. Dieci test mirati e i controlli matematici dei settori passano. Il test ROS sintetico con traslazione di 16 cm e yaw di 11° ha osservato lo svuotamento e la ripresa al terzo campione utile dopo il rientro. La diagnostica già avviata va riavviata per caricare la modifica.
 
 Fonti in `results/diagnosi_foreground_20261130/`, nelle directory `ros_01`, `replay_01` e `ros_sintetico_01`.
+
+### Prova di copertura posteriore con pannello, 30 novembre 2026
+
+**Riferito dall’operatore.** Go2 fermo nella stessa posa e pannello verticale centrato dietro, a circa 0,60 m. La distanza da `base_link` è nominale. L’operatore ha confermato la scena libera prima e dopo il pannello.
+
+**Verificato sul flusso ROS.** Tre bag SQLite3 acquisiti dai topic LiDAR e odometria già attivi, con un publisher per topic. I bag contengono rispettivamente 113, 111 e 114 nuvole abbinate a una posa valida, per 338 frame totali. La posa più vecchia aveva 73,8 ms. Le tre finestre durano 14,55, 14,27 e 14,69 s. `PRAGMA quick_check` ha restituito `ok` per tutte. Rispetto alla prima posa, nel pannello lo scarto odometrico massimo è 3,5 mm e 3,21°. Dopo la rimozione è 5,2 mm e 4,70°. La raccolta ha sottoscritto i topic dei sensori.
+
+**Verificato offline.** Mediane PPO di 46, 47 e 46 settori su 64. Gli 11 settori posteriori sono sconosciuti in tutti i 338 frame e nessun frame raggiunge la soglia di 52 settori. La mappa grezza con tutte le quote occupa 11/11 settori posteriori in ogni frame. Col pannello, il minimo posteriore grezzo è 0,172 m di mediana e i voxel dei minimi sono all’altezza del pavimento, con quota mediana −0,007 m rispetto al piano stimato. Usando solo ritorni da 10 cm sopra il pavimento, la mediana è di tre settori posteriori e la distanza minima mediana resta 2,85 m col pannello e 2,84 m dopo la rimozione.
+
+**Attribuzione.** Nel volume nominale dietro alla faccia erano già presenti voxel anche a scena libera. Nessuna cella XYZ sopra 4 cm dal pavimento, entro 12 cm dalla faccia nominale e 18 cm lateralmente, compare in almeno metà dei 111 frame col pannello ed è assente da entrambe le finestre vuote. La prova non conferma un ritorno del pannello posteriore a monte della riduzione PPO. La distanza fisica esatta e la causa del mancato riscontro restano aperte.
+
+Dati originali e replay in `results/copertura_posteriore_20261130_prova_01/`. `replay_copertura.py` legge i bag in sola lettura e `replay_02/summary.json` e `replay_02/frames.jsonl` conservano i risultati. Per riprodurli si carica ROS Humble e si esegue lo script dalla radice con Python dell’ambiente `go2ppo`, `--distance-m 0.60` e una nuova directory di output.
